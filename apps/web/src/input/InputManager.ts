@@ -96,6 +96,8 @@ export class InputManager {
   private lookDelta = { yaw: 0, pitch: 0 };
   private jumpQueued = false;
   private padPrevious: boolean[] = [];
+  /** A pad button that closed a dialog, ignored until it is let go. */
+  private dismissedWith: number | null = null;
   private readonly handlers: InputHandlers;
   /** Set false while no world exists, so shortcuts cannot act on an empty scene. */
   enabled = false;
@@ -256,10 +258,19 @@ export class InputManager {
     if (!pad) return none;
     const dead = (v = 0) => (Math.abs(v) < 0.15 ? 0 : v);
     const pressed = pad.buttons.map((b) => b.pressed);
+    // The button that closed a dialog must not also act in the world (B would dive).
+    if (this.dismissedWith !== null) {
+      if (!pressed[this.dismissedWith]) this.dismissedWith = null;
+      else pressed[this.dismissedWith] = false;
+    }
     const edge = (i: number) => pressed[i] && !this.padPrevious[i];
     if (!this.enabled) {
       // A dialog is up: B or Menu closes it, so a pad player is never stuck behind one.
-      if (edge(1) || edge(9)) this.handlers.action('escape');
+      const close = [1, 9].find(edge);
+      if (close !== undefined) {
+        this.dismissedWith = close;
+        this.handlers.action('escape');
+      }
       this.padPrevious = pressed;
       return none;
     }

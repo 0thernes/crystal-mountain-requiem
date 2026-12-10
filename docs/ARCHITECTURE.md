@@ -50,7 +50,8 @@ input.read → player (or film) → camera → shared uniforms and lighting
 → life.update → mystic.update (collapse events) → gate check → sound → journal → interface → render
 ```
 
-Slower work runs on its own timers (sound at 10 Hz, journal at 5 Hz, compass at 20 Hz, telemetry at 4 Hz).
+Slower work runs on its own timers (sound at 10 Hz, journal at 5 Hz, compass at 20 Hz, telemetry at 4 Hz). Time
+spent listening is counted by a one-second clock timer instead, so it also counts while the tab is hidden.
 
 ## Invariants worth keeping
 
@@ -63,6 +64,6 @@ Slower work runs on its own timers (sound at 10 Hz, journal at 5 Hz, compass at 
 
 ## Server
 
-`buildApp` creates a Fastify instance for a data directory, so tests run it in memory with `app.inject`.
+`buildApp` creates a Fastify instance for a data directory, so tests drive it with `app.inject`, without a port.
 Storage is SQLite (`node:sqlite`) with versioned migrations; photos are PNG files named by UUID next to the
 database. Journal writes merge instead of overwriting, so two devices cannot erase each other's progress.

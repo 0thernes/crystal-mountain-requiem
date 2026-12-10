@@ -35,6 +35,8 @@ function watchConsole(page: Page): string[] {
 
 async function enter(page: Page): Promise<void> {
   await page.goto('/?debug');
+  // The software renderer on CI cannot keep up with more than the lightest tier.
+  if (process.env.CI) await page.locator('#opt-quality').selectOption('3');
   await page.getByRole('button', { name: 'Enter the mountain' }).click();
   await expect(page.locator('#loading')).toHaveCount(0, { timeout: 150_000 });
   await expect(page.locator('#hud')).toBeVisible();
@@ -154,7 +156,7 @@ test('journal, photo, gallery and share codes work end to end', async ({ page })
   await expect(page.locator('#photo-size')).toContainText('PNG');
   await page.locator('#photo-caption').fill('<img src=x onerror=alert(1)>');
   await page.getByRole('button', { name: 'Keep in gallery' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Kept in the gallery' })).toBeVisible();
+  await expect(page.locator('#toasts .toast').filter({ hasText: 'Kept in the gallery' })).toBeVisible();
   await modal.getByRole('button', { name: 'Close' }).click();
   await expect(modal).toBeHidden();
 

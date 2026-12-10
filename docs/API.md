@@ -19,5 +19,7 @@ Optional: the game works fully without it. Types are in `packages/core/src/api.t
 
 The `deleteToken` is returned once, on creation. Only its SHA-256 hash is stored.
 
+Each client may make 600 requests a minute; beyond that the answer is 429 `rate_limited`.
+
 There are no accounts: anyone who can reach the server can add and read content. Keep it on your own machine or
 network, or put it behind authentication (see [DEPLOYMENT.md](DEPLOYMENT.md)).

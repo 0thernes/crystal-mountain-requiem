@@ -1,7 +1,7 @@
 # Crystal Mountain Requiem
 
-A sombre, explorable 3D mountain of living crystal with a ten-piece procedural orchestra. Fly or walk through
-aurora and valley mist, meet crystal stags, collapse hydrogen wavefunctions by looking at them, measure
+A sombre, explorable 3D mountain of living crystal, scored by ten original pieces for a procedural orchestra.
+Fly or walk through aurora and valley mist, meet crystal stags, collapse hydrogen wavefunctions by looking at them, measure
 entangled shards, and fill a journal of sixteen discoveries.
 
 Everything is generated in code: terrain, forests, creatures, sky, music and sound effects. There are no image,
@@ -73,7 +73,7 @@ legacy/       The original single-file version, kept for reference
 13. Accessibility: labelled controls, keyboard operation, live notices, comfort settings
 14. REST API with validation, rate limiting, security headers and delete tokens
 15. SQLite storage with versioned migrations
-16. 79 unit and API tests (Vitest)
+16. 80 unit and API tests (Vitest)
 17. 19 end-to-end tests (Playwright, real WebGL)
 18. A single quality gate: `npm run verify`
 19. ESLint, Stylelint and Prettier
@@ -104,7 +104,8 @@ legacy/       The original single-file version, kept for reference
 ## What has and has not been verified
 
 Verified: the unit, API and browser tests above, in Chromium on Windows with a real GPU, plus screenshot review of
-desktop and emulated phone layouts. CI runs the browser tests with software rendering on Linux.
+desktop and emulated phone layouts. CI runs the browser tests with software
+rendering on Linux, in a smaller window and at the lightest quality tier.
 
 Not verified: Safari, Firefox, real phones and tablets, real gamepads, and how the music sounds to human ears
 (the tests check that it plays without errors, not that it is pleasing).

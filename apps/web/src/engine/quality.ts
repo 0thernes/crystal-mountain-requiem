@@ -129,6 +129,7 @@ export class AdaptiveQuality {
   /** The tier asked for; recovery climbs back to it without needing spare capacity. */
   private target: TierIndex;
   private retrying = false;
+  private roughRetries = 0;
   private gaveUp = false;
 
   constructor(tier: TierIndex) {
@@ -150,12 +151,11 @@ export class AdaptiveQuality {
     if (this.elapsed < EVALUATE_EVERY) return null;
     const frameTime = this.elapsed / this.frames;
     this.elapsed = this.frames = 0;
+    if (this.retrying) return this.judgeRetry(frameTime);
     let { tier, scale } = this.current;
 
     if (frameTime > TOO_SLOW) {
       this.goodWindows = 0;
-      // A retried tier that cannot be held is not tried again.
-      if (this.retrying) this.gaveUp = true;
       if (scale > MIN_SCALE + 0.01) scale = Math.max(MIN_SCALE, scale - 0.15);
       else if (tier < 3) {
         tier = (tier + 1) as TierIndex;
@@ -164,7 +164,6 @@ export class AdaptiveQuality {
     } else if (frameTime < SMOOTH) {
       this.goodWindows++;
       if (this.goodWindows >= 3) {
-        this.retrying = false;
         if (scale < 1) {
           scale = Math.min(1, scale + 0.15);
           this.goodWindows = 0;
@@ -175,12 +174,33 @@ export class AdaptiveQuality {
           tier = (tier - 1) as TierIndex;
           this.goodWindows = 0;
           this.retrying = true;
+          this.roughRetries = 0;
         }
       }
     } else this.goodWindows = 0;
 
     if (tier === this.current.tier && scale === this.current.scale) return null;
     this.current = { tier, scale };
+    return this.current;
+  }
+
+  /**
+   * A retried tier has to stay smooth, not merely tolerable, or it replaced something better.
+   * One rough window is forgiven as the cost of switching.
+   */
+  private judgeRetry(frameTime: number): QualityChange | null {
+    if (frameTime < SMOOTH) {
+      if (++this.goodWindows >= 3) {
+        this.retrying = false;
+        this.goodWindows = 0;
+      }
+      return null;
+    }
+    this.goodWindows = 0;
+    if (++this.roughRetries < 2) return null;
+    this.retrying = false;
+    this.gaveUp = true;
+    this.current = { tier: (this.current.tier + 1) as TierIndex, scale: 1 };
     return this.current;
   }
 }

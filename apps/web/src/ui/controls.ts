@@ -30,9 +30,15 @@ export function slider(o: SliderOptions): Slider {
     id: o.id,
     value: String(o.value),
   });
+  // Screen readers say the readout ("38%"), not the raw number.
+  const show = (v: number) => {
+    output.textContent = format(v);
+    input.setAttribute('aria-valuetext', format(v));
+  };
+  show(o.value);
   input.addEventListener('input', () => {
     const v = Number(input.value);
-    output.textContent = format(v);
+    show(v);
     o.onInput?.(v);
   });
   input.addEventListener('change', () => o.onChange?.(Number(input.value)));
@@ -42,7 +48,7 @@ export function slider(o: SliderOptions): Slider {
     input,
     set: (value) => {
       input.value = String(value);
-      output.textContent = format(value);
+      show(value);
     },
   };
 }

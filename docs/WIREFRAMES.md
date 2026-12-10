@@ -74,3 +74,14 @@ The one signature element is the astrolabe compass, which doubles as the map.
 │ [caption…………]  [Keep in gallery]  [Save PNG]  │
 └───────────────────────────────────────────────┘
 ```
+
+## Controls help
+
+```text
+┌──────────────────────────────────────────────────────────┐
+│ Controls                                               ✕ │
+│ Action          Keyboard and mouse   Touch     Gamepad   │
+│ Move            W A S D or arrows    Stick     Left      │
+│ …               …                    …         …         │
+└──────────────────────────────────────────────────────────┘
+```

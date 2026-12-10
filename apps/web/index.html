@@ -57,9 +57,10 @@
       <header class="hud-top d-flex justify-content-between align-items-start flex-wrap gap-2">
         <div class="brand">
           <p class="brand-title mb-0">Crystal Mountain <span>Requiem</span></p>
-          <button id="now-playing" type="button" class="now-playing" aria-label="Open the mixer">
+          <button id="now-playing" type="button" class="now-playing">
             <span id="track-title">Silence</span>
             <small id="track-sub">Press M for music</small>
+            <span class="visually-hidden">Open the mixer</span>
           </button>
         </div>
         <nav class="toolbar d-flex flex-wrap justify-content-end gap-2" aria-label="Game controls">
@@ -279,7 +280,9 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
-            <div class="table-responsive"><table class="table table-sm align-middle" id="help-controls"></table></div>
+            <div class="table-responsive" role="region" aria-label="Controls table" tabindex="0">
+              <table class="table table-sm align-middle" id="help-controls"></table>
+            </div>
           </div>
         </div>
       </div>

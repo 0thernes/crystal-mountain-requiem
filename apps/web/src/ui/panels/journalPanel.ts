@@ -52,7 +52,12 @@ export class JournalPanel {
       h(
         'div',
         { class: 'flex-grow-1' },
-        h('span', { class: 'journal-title d-block' }, d.title, done ? h('span', { class: 'visually-hidden' }, ', found') : null),
+        h(
+          'span',
+          { class: 'journal-title d-block', id: `journal-${d.id}` },
+          d.title,
+          done ? h('span', { class: 'visually-hidden' }, ', found') : null,
+        ),
         h('small', { class: 'text-secondary d-block' }, d.hint),
         d.goal > 1 && !done ? h('small', { class: 'text-info' }, `${count} of ${d.goal}`) : null,
       ),
@@ -62,7 +67,8 @@ export class JournalPanel {
             {
               type: 'button',
               class: `btn btn-sm text-nowrap ${guiding ? 'btn-primary' : 'btn-outline-light'}`,
-              attrs: { 'aria-pressed': String(guiding) },
+              // Every button says "Guide me", so each is described by the discovery it guides to.
+              attrs: { 'aria-pressed': String(guiding), 'aria-describedby': `journal-${d.id}` },
               data: { id: d.id },
               on: { click: () => this.guide(guiding ? null : d.id) },
             },

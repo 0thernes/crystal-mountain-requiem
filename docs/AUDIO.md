@@ -25,4 +25,5 @@ Settings changed before the music starts are stored and applied when the audio g
 
 1. Add a `Song` to `songs.ts`. Chord lengths and each melody line must total `bars × 4` beats.
 2. Run `npm test`: the song tests check lengths and that every event is playable.
-3. Optionally point a preset's `track` at it in `presets.ts`.
+3. Update the piece count in `music.test.ts`, and the goal and hint of the `programme` discovery in `journal.ts`.
+4. Optionally point a preset's `track` at it in `presets.ts`.

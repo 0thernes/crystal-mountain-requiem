@@ -28,12 +28,12 @@ describe('adaptive quality', () => {
     expect(start(2)(144, 60).tier).toBeLessThan(2);
   });
 
-  it('stops retrying a tier that cannot be held', () => {
+  it.each([20, 40])('gives up on a retried tier that only manages %i fps, for good', (fps) => {
     const run = start(1);
     run(20, 10);
     let waited = 0;
     while (run(60, 2.5).tier !== 1) expect((waited += 2.5)).toBeLessThan(120);
-    run(20, 8);
+    expect(run(fps, 10).tier).toBeGreaterThan(1);
     expect(run(60, 300).tier).toBeGreaterThan(1);
   });
 });

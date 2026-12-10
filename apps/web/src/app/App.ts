@@ -427,9 +427,12 @@ export class App {
   }
 
   private setUiHidden(hidden: boolean): void {
+    const fromHud = document.activeElement?.closest('#hud') != null;
     this.uiHidden = hidden;
     this.hud.setHidden(hidden);
     if (hidden) for (const p of Object.values(this.panels)) p.hide();
+    // The focused button just disappeared, so a keyboard player is handed to its counterpart.
+    if (fromHud) $<HTMLElement>(hidden ? '#hud .show-ui' : '#hud .toolbar [data-action="hideUi"]').focus();
   }
 
   private togglePanel(name: PanelName): void {

@@ -15,8 +15,8 @@ the cinematic letterbox.
   texture for colour, caustics and foam.
 - **Sky** is a dome with day and night gradients, sun, moon, twinkling stars, a galaxy band and aurora curtains.
   It also produces the environment map (PMREM) for reflections, refreshed as the time of day moves.
-- **Life** is instanced: grass, trunks and buds, mushrooms, flowers, particles, birds and jellies are each a few
-  draw calls, animated on the GPU.
+- **Life** is instanced, so each kind costs a few draw calls. Grass, trees, mushrooms, flowers and particles are
+  animated on the GPU; birds (boids) and jellies are simulated on the CPU.
 
 ## Quality tiers
 

@@ -10,7 +10,8 @@ export function toast(message: string, kind: ToastKind = 'info', delay = 2800): 
   const stack = $('#toasts');
   const element = h(
     'div',
-    { class: `toast toast-${kind}`, attrs: { role: kind === 'error' ? 'alert' : 'status' } },
+    // The stack is the live region, so a notice needs no role of its own; an error interrupts.
+    { class: `toast toast-${kind}`, attrs: kind === 'error' ? { role: 'alert' } : {} },
     h('div', { class: 'toast-body' }, message),
   );
   stack.append(element);

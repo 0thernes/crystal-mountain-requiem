@@ -67,7 +67,9 @@ export class Dialogs {
     this.photoUrl = URL.createObjectURL(capture.blob);
     const image = $<HTMLImageElement>('#photo-image');
     image.src = this.photoUrl;
-    $('#photo-size').textContent = `${capture.width} × ${capture.height} PNG`;
+    const tooLarge = capture.blob.size > LIMITS.photoBytes;
+    $('#photo-size').textContent =
+      `${capture.width} × ${capture.height} PNG` + (tooLarge ? ', too large for the gallery: save it instead' : '');
     const save = $<HTMLAnchorElement>('#photo-save');
     save.href = this.photoUrl;
     save.download = filename;
@@ -75,7 +77,7 @@ export class Dialogs {
     caption.value = '';
     caption.maxLength = LIMITS.caption;
     const keepButton = $<HTMLButtonElement>('#photo-keep');
-    keepButton.disabled = capture.blob.size > LIMITS.photoBytes;
+    keepButton.disabled = tooLarge;
     keepButton.onclick = async () => {
       keepButton.disabled = true;
       try {

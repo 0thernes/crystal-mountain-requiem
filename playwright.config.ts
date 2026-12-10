@@ -11,6 +11,9 @@ const gpuArgs = process.env.CI
   ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
   : ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=default'];
 
+// CI draws in software on two processors, so it gets a smaller window (still the desktop layout).
+const viewport = process.env.CI ? { width: 800, height: 500 } : { width: 1280, height: 800 };
+
 export default defineConfig({
   testDir: 'e2e',
   // Software rendering on CI draws only a few frames a second.
@@ -22,12 +25,12 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${port}`,
-    viewport: { width: 1280, height: 800 },
+    viewport,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     launchOptions: { args: [...gpuArgs, '--autoplay-policy=no-user-gesture-required'] },
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } }],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport } }],
   webServer: {
     command: 'node --no-warnings=ExperimentalWarning apps/server/src/main.ts',
     url: `http://127.0.0.1:${port}/api/health`,

@@ -14,6 +14,8 @@ async function enter(page: Page): Promise<string[]> {
     if (m.type() === 'error') errors.push(m.text());
   });
   await page.goto('/?debug');
+  // The software renderer on CI cannot keep up with more than the lightest tier.
+  if (process.env.CI) await page.locator('#opt-quality').selectOption('3');
   await page.getByRole('button', { name: 'Enter the mountain' }).click();
   await expect(page.locator('#loading')).toHaveCount(0, { timeout: 150_000 });
   return errors;
@@ -48,7 +50,7 @@ test('measuring a shard reports anti-correlated results', async ({ page }) => {
   await nextFrames(page);
   const size = page.viewportSize()!;
   await page.mouse.click(size.width / 2, size.height / 2);
-  const notice = page.getByRole('status').filter({ hasText: 'Its partner reads' });
+  const notice = page.locator('#toasts .toast').filter({ hasText: 'Its partner reads' });
   await expect(notice).toBeVisible();
   const text = (await notice.textContent())!;
   expect(/Measured up\. Its partner reads down|Measured down\. Its partner reads up/.test(text)).toBe(true);
@@ -135,8 +137,19 @@ test('a gamepad can close the dialog it opened', async ({ page }) => {
   await expect(page.locator('#help-modal')).toBeVisible();
   // Bootstrap ignores a close while the dialog is still fading in.
   await page.waitForTimeout(600);
-  await press(1);
+  const height = () => game<number>(page, 'return a.player.position.y;');
+  const before = await height();
+  // B closes the dialog and is then held: it must not also make the flying player dive.
+  await page.evaluate('window.padButtons[1].pressed = true');
   await expect(page.locator('#help-modal')).toBeHidden();
+  const start = await game<number>(page, 'return a.clock;');
+  await expect.poll(() => game<number>(page, 'return a.clock;'), { timeout: 90_000 }).toBeGreaterThan(start + 1);
+  expect(await height()).toBeCloseTo(before, 1);
+  // Once let go and pressed again, it descends as usual.
+  await page.evaluate('window.padButtons[1].pressed = false');
+  await nextFrames(page);
+  await page.evaluate('window.padButtons[1].pressed = true');
+  await expect.poll(height, { timeout: 90_000 }).toBeLessThan(before - 1);
 });
 
 test('no flight over a half-built mountain, and reflections follow the sky', async ({ page }) => {
