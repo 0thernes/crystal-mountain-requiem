@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Explore a 3D mountain of living crystal with a ten-piece procedural orchestra." />
+    <meta name="theme-color" content="#07040f" />
+    <title>Crystal Mountain Requiem</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <canvas id="world-canvas" tabindex="0" aria-label="Crystal Mountain, an explorable 3D world"></canvas>
+    <div id="letterbox" aria-hidden="true"></div>
+    <div id="veil" aria-hidden="true"></div>
+
+    <main id="loading">
+      <div class="loading-inner d-flex flex-column align-items-center text-center gap-3">
+        <p class="glyph mb-0" aria-hidden="true">◆ ◇ ◆</p>
+        <h1 class="loading-title mb-0">Crystal Mountain <span>Requiem</span></h1>
+        <p class="lede mb-1">
+          A sombre mountain of living crystal. Fly through aurora and valley mist, walk with crystal stags, collapse wavefunctions
+          by looking at them, and conduct a ten-piece orchestra.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center align-items-center column-gap-4 row-gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <label for="opt-quality">Quality</label>
+            <select id="opt-quality" class="form-select form-select-sm w-auto">
+              <option value="auto">Automatic</option>
+              <option value="0">Ultra</option>
+              <option value="1">High</option>
+              <option value="2">Balanced</option>
+              <option value="3">Mobile</option>
+            </select>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="opt-music" checked />
+            <label class="form-check-label" for="opt-music">Orchestra</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="opt-ambience" checked />
+            <label class="form-check-label" for="opt-ambience">Ambient sound</label>
+          </div>
+        </div>
+        <button id="enter" type="button" class="btn btn-primary btn-lg enter">Enter the mountain</button>
+        <div class="progress load-progress" aria-hidden="true"><div class="progress-bar" id="load-bar"></div></div>
+        <p id="load-status" class="small text-secondary mb-0" aria-live="polite"></p>
+        <p id="load-error" class="alert alert-danger d-none mb-0" role="alert"></p>
+        <p class="keys mb-0">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, drag to look, <kbd>Q</kbd><kbd>E</kbd> height, <kbd>G</kbd> walk,
+          <kbd>J</kbd> journal, <kbd>?</kbd> all controls
+        </p>
+      </div>
+    </main>
+
+    <div id="hud" class="d-none">
+      <header class="hud-top d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div class="brand">
+          <p class="brand-title mb-0">Crystal Mountain <span>Requiem</span></p>
+          <button id="now-playing" type="button" class="now-playing" aria-label="Open the mixer">
+            <span id="track-title">Silence</span>
+            <small id="track-sub">Press M for music</small>
+          </button>
+        </div>
+        <nav class="toolbar d-flex flex-wrap justify-content-end gap-2" aria-label="Game controls">
+          <div class="btn-group" role="group" aria-label="Panels">
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="music"
+              data-icon="musicOff"
+              title="Music (M)"
+              aria-label="Music"
+            ></button>
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="mixer"
+              data-icon="sliders"
+              title="Mixer (X)"
+              aria-label="Mixer"
+            ></button>
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="world"
+              data-icon="globe"
+              title="World builds (B)"
+              aria-label="World builds"
+            ></button>
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="journal"
+              data-icon="book"
+              title="Journal (J)"
+              aria-label="Journal"
+            ></button>
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="gallery"
+              data-icon="images"
+              title="Gallery (L)"
+              aria-label="Gallery"
+            ></button>
+          </div>
+          <div class="btn-group" role="group" aria-label="Camera">
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="view"
+              data-icon="eye"
+              title="Third person (V)"
+              aria-label="Third person view"
+            ></button>
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="mode"
+              data-icon="fly"
+              title="Walk or fly (G)"
+              aria-label="Walk on foot"
+            ></button>
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="film"
+              data-icon="film"
+              title="Cinematic flight (C)"
+              aria-label="Cinematic flight"
+            ></button>
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="photo"
+              data-icon="camera"
+              title="Photograph (P)"
+              aria-label="Take a photograph"
+            ></button>
+          </div>
+          <div class="btn-group" role="group" aria-label="Interface">
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="help"
+              data-icon="question"
+              title="Controls (?)"
+              aria-label="Controls"
+            ></button>
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="fullscreen"
+              data-icon="fullscreen"
+              title="Fullscreen"
+              aria-label="Fullscreen"
+            ></button>
+            <button
+              type="button"
+              class="btn btn-hud"
+              data-action="hideUi"
+              data-icon="eyeSlash"
+              title="Hide interface (H)"
+              aria-label="Hide interface"
+            ></button>
+          </div>
+        </nav>
+      </header>
+
+      <div id="toasts" class="toast-stack" aria-live="polite"></div>
+
+      <footer class="hud-bottom d-flex align-items-end justify-content-between gap-3">
+        <dl class="telemetry d-flex flex-wrap column-gap-3 row-gap-1 mb-0">
+          <div>
+            <dt>Altitude</dt>
+            <dd id="t-altitude">0 m</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd id="t-time">00:00</dd>
+          </div>
+          <div>
+            <dt>Mountain</dt>
+            <dd id="t-build">Void Dusk</dd>
+          </div>
+          <div>
+            <dt>Speed</dt>
+            <dd id="t-speed">×1.0</dd>
+          </div>
+          <div class="perf">
+            <dt>Frames</dt>
+            <dd id="t-perf">60 fps</dd>
+          </div>
+        </dl>
+        <p id="hint" class="hint mb-0"></p>
+        <div class="compass">
+          <canvas id="compass-canvas" width="320" height="320" role="img" aria-label="Compass"></canvas>
+          <p id="waypoint-label" class="waypoint mb-0"></p>
+        </div>
+      </footer>
+
+      <div class="touch-controls">
+        <div id="joystick" class="joystick" role="application" aria-label="Movement stick">
+          <div id="joystick-knob" class="knob"></div>
+        </div>
+        <div id="touch-buttons" class="touch-buttons d-flex flex-column gap-2">
+          <button type="button" class="btn btn-hud fly-only" data-hold="rise" aria-label="Rise">▲</button>
+          <button type="button" class="btn btn-hud fly-only" data-hold="sink" aria-label="Descend">▼</button>
+          <button type="button" class="btn btn-hud walk-only" data-hold="space" aria-label="Jump">Jump</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-hud show-ui" data-action="hideUi" aria-label="Show interface">Show interface</button>
+    </div>
+
+    <aside
+      id="panel-mixer"
+      class="offcanvas offcanvas-end panel"
+      tabindex="-1"
+      data-bs-backdrop="false"
+      data-bs-scroll="true"
+      aria-labelledby="mixer-title"
+    >
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="mixer-title">Mixer</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body" id="mixer-body"></div>
+    </aside>
+    <aside
+      id="panel-world"
+      class="offcanvas offcanvas-end panel"
+      tabindex="-1"
+      data-bs-backdrop="false"
+      data-bs-scroll="true"
+      aria-labelledby="world-title"
+    >
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="world-title">World builds</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body" id="world-body"></div>
+    </aside>
+    <aside
+      id="panel-journal"
+      class="offcanvas offcanvas-end panel"
+      tabindex="-1"
+      data-bs-backdrop="false"
+      data-bs-scroll="true"
+      aria-labelledby="journal-title"
+    >
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="journal-title">Journal</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body" id="journal-body"></div>
+    </aside>
+    <aside
+      id="panel-gallery"
+      class="offcanvas offcanvas-end panel"
+      tabindex="-1"
+      data-bs-backdrop="false"
+      data-bs-scroll="true"
+      aria-labelledby="gallery-title"
+    >
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="gallery-title">Gallery</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body" id="gallery-body"></div>
+    </aside>
+
+    <div class="modal fade" id="help-modal" tabindex="-1" aria-labelledby="help-title" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title" id="help-title">Controls</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="table-responsive"><table class="table table-sm align-middle" id="help-controls"></table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="photo-modal" tabindex="-1" aria-labelledby="photo-title" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title" id="photo-title">Photograph</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body text-center">
+            <img id="photo-image" class="img-fluid photo-preview" alt="The captured view" />
+            <p id="photo-size" class="small text-secondary mt-2 mb-0"></p>
+          </div>
+          <div class="modal-footer flex-wrap">
+            <input
+              id="photo-caption"
+              class="form-control form-control-sm flex-grow-1 w-auto"
+              placeholder="Caption (optional)"
+              aria-label="Caption"
+            />
+            <button type="button" class="btn btn-outline-light" id="photo-keep">Keep in gallery</button>
+            <a class="btn btn-primary" id="photo-save">Save PNG</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <noscript><p class="p-4">Crystal Mountain Requiem needs JavaScript.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

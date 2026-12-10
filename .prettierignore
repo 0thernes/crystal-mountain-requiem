@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+data
+legacy
+package-lock.json
+# Hand-aligned musical data and lookup tables.
+packages/core/src/music/songs.ts
+packages/core/src/music/theory.ts
+packages/core/src/music/instruments.ts
+*.glsl

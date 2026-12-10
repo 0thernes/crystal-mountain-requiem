@@ -1,0 +1,11 @@
+{
+  "name": "@cmr/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Platform-neutral game logic: terrain, noise, music, quantum orbitals, journal, share codes.",
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

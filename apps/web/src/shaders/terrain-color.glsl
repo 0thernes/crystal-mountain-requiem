@@ -1,0 +1,26 @@
+// Rock strata, moss, lichen, snow, gold veins and wet shoreline.
+vec3 wp = vWPos;
+float slope = 1.0 - clamp(vWNormal.y, 0.0, 1.0);
+float hgt = wp.y;
+float n1 = fbm2(wp.xz * 0.05);
+float n2 = fbm2(wp.xz * 0.34 + 3.7);
+float n3 = noise2(wp.xz * 2.6);
+float hn = clamp((hgt - 2.0) / 60.0, 0.0, 1.0);
+vec3 rockA = vec3(0.085, 0.062, 0.160), rockB = vec3(0.150, 0.190, 0.360), rockC = vec3(0.300, 0.245, 0.470);
+vec3 silverC = vec3(0.58, 0.64, 0.78), goldC = vec3(0.86, 0.66, 0.28);
+vec3 col = mix(rockA, rockB, smoothstep(0.03, 0.34, hn + n1 * 0.16));
+col = mix(col, rockC, smoothstep(0.34, 0.72, hn + n1 * 0.2));
+float strata = 0.5 + 0.5 * sin(hgt * 1.7 + n2 * 4.0 + n1 * 3.0);
+col *= mix(1.0, 0.72 + 0.55 * strata, smoothstep(0.25, 0.7, slope));
+col *= 0.82 + 0.34 * n2 + 0.12 * n3;
+float moss = smoothstep(0.5, 0.15, hn) * smoothstep(0.38, 0.05, slope) * smoothstep(0.42, 0.72, fbm2(wp.xz * 0.11 + 11.0));
+col = mix(col, vec3(0.16, 0.34, 0.31), moss * 0.75);
+float lichen = smoothstep(0.62, 0.9, noise2(wp.xz * 0.9 + 5.0)) * smoothstep(0.5, 0.2, slope) * 0.5;
+col = mix(col, vec3(0.55, 0.62, 0.55), lichen * 0.35);
+float snowf = smoothstep(uSnowLine - 7.0, uSnowLine + 7.0, hgt + n1 * 9.0) * smoothstep(0.6, 0.12, slope + n3 * 0.08);
+col = mix(col, silverC * (0.82 + 0.22 * n3), snowf);
+float goldv = smoothstep(0.58, 0.95, n2) * smoothstep(0.28, 0.6, slope) * smoothstep(0.35, 0.8, hn);
+col = mix(col, goldC, goldv * 0.65);
+float wet = smoothstep(uWater + 2.5, uWater - 1.0, hgt);
+col *= 1.0 - wet * 0.45;
+diffuseColor.rgb = col * uTint;

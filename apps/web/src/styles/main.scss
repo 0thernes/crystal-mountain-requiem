@@ -1,0 +1,18 @@
+@import 'vendor';
+@import 'screens';
+@import 'hud';
+@import 'panels';
+
+// Respect the player's comfort setting and the operating system preference.
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #loading .glyph {
+    animation: none;
+  }
+}

@@ -1,0 +1,13 @@
+services:
+  mountain:
+    build: .
+    image: crystal-mountain-requiem:local
+    ports:
+      # Bound to this machine only. Change to "8787:8787" to share on your network.
+      - '127.0.0.1:8787:8787'
+    volumes:
+      - mountain-data:/data
+    restart: unless-stopped
+
+volumes:
+  mountain-data:

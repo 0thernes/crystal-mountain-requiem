@@ -1,0 +1,19 @@
+{
+  "name": "@cmr/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fastify and SQLite API for saved worlds, photos and journal progress; also serves the built client.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "node --watch --no-warnings=ExperimentalWarning src/main.ts",
+    "start": "node --no-warnings=ExperimentalWarning src/main.ts"
+  },
+  "dependencies": {
+    "@cmr/core": "1.0.0",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.8"
+  }
+}

@@ -1,0 +1,231 @@
+// Side panels, dialogs and the controls inside them.
+
+.offcanvas.panel {
+  --bs-offcanvas-width: min(26rem, calc(100vw - 1.5rem));
+  --bs-offcanvas-bg: #{rgb(13 9 28 / 90%)};
+  --bs-offcanvas-padding-x: 1rem;
+  --bs-offcanvas-padding-y: 0.75rem;
+
+  top: 4.5rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  border: 1px solid $hairline;
+  border-top-color: rgb(227 188 106 / 45%);
+  border-radius: 0.75rem;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 55%);
+
+  .offcanvas-header {
+    border-bottom: 1px solid $hairline;
+  }
+
+  .offcanvas-title {
+    font-size: 1.05rem;
+    letter-spacing: 0.1em;
+    color: $votive;
+  }
+}
+
+.panel .accordion {
+  --bs-accordion-bg: transparent;
+  --bs-accordion-btn-padding-x: 0;
+  --bs-accordion-body-padding-x: 0;
+  --bs-accordion-body-padding-y: 0.75rem;
+  --bs-accordion-active-bg: transparent;
+  --bs-accordion-active-color: #{$starlight};
+  --bs-accordion-btn-focus-box-shadow: 0 0 0 0.15rem rgb(121 180 255 / 45%);
+
+  .accordion-header {
+    font-size: 1rem;
+  }
+
+  .accordion-button {
+    font-family: $font-display;
+    letter-spacing: 0.06em;
+  }
+}
+
+.control {
+  display: grid;
+  grid-template-columns: 7rem 1fr 3.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+
+  .control-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .control-value {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+    color: $lichen;
+    text-align: end;
+  }
+
+  &.control-select {
+    grid-template-columns: 7rem 1fr;
+    margin-block: 0.5rem;
+  }
+}
+
+.form-range {
+  &::-webkit-slider-runnable-track {
+    height: 3px;
+    background: linear-gradient(90deg, #3b7dd8, $amethyst);
+  }
+
+  &::-moz-range-track {
+    height: 3px;
+    background: linear-gradient(90deg, #3b7dd8, $amethyst);
+  }
+
+  &::-webkit-slider-thumb {
+    margin-top: -0.4rem;
+    box-shadow: 0 0 8px rgb(227 188 106 / 65%);
+  }
+}
+
+.tracks .list-group-item {
+  --bs-list-group-bg: transparent;
+  --bs-list-group-active-bg: #{rgb(70 52 16 / 45%)};
+  --bs-list-group-active-border-color: #{rgb(227 188 106 / 45%)};
+  --bs-list-group-action-hover-bg: #{rgb(121 180 255 / 10%)};
+
+  padding-inline: 0.5rem;
+}
+
+.track-number {
+  min-width: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  color: $lichen;
+}
+
+.track-name {
+  font-family: $font-display;
+  font-size: 0.92rem;
+}
+
+.channel {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.25rem 2.25rem;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.3rem;
+
+  .channel-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .btn {
+    padding-inline: 0;
+  }
+}
+
+.channel-fader {
+  display: flex;
+  flex-direction: column;
+}
+
+.meter {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(128 146 255 / 18%);
+}
+
+.meter-bar {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, $starlight, $votive);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.08s linear;
+}
+
+.preset {
+  padding: 0.65rem;
+  border: 1px solid $hairline;
+  border-radius: 0.5rem;
+  background: rgb(24 15 48 / 65%);
+  color: inherit;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $starlight;
+  }
+
+  &.active {
+    border-color: $votive;
+    background: rgb(70 52 16 / 40%);
+  }
+
+  .preset-name {
+    font-family: $font-display;
+    color: #ffe3a6;
+  }
+
+  .preset-description {
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    color: $lichen;
+  }
+}
+
+.journal .list-group-item {
+  --bs-list-group-bg: transparent;
+
+  padding-inline: 0;
+
+  &.found .journal-title {
+    color: #ffe3a6;
+  }
+}
+
+.journal-mark {
+  color: $votive;
+}
+
+.journal-title {
+  font-family: $font-display;
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 1px solid $hairline;
+  border-radius: 0.4rem;
+  object-fit: cover;
+}
+
+.modal-content {
+  --bs-modal-bg: #{rgb(14 9 30 / 97%)};
+  --bs-modal-border-color: #{$hairline};
+}
+
+.modal-title {
+  font-size: 1.15rem;
+  color: $votive;
+}
+
+.photo-preview {
+  max-height: 65vh;
+  border: 1px solid rgb(227 188 106 / 45%);
+}
+
+@media (width < 768px) {
+  .offcanvas.panel {
+    --bs-offcanvas-width: calc(100vw - 1rem);
+
+    top: auto;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    height: 62vh;
+  }
+}

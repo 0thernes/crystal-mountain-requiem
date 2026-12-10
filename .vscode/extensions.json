@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "stylelint.vscode-stylelint",
+    "slevesque.shader",
+    "vitest.explorer",
+    "ms-playwright.playwright"
+  ]
+}

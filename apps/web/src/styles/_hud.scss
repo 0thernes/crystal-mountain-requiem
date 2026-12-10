@@ -1,0 +1,322 @@
+// Heads-up display: the world is the hero, so chrome stays quiet until used.
+
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 1030;
+  pointer-events: none;
+
+  .hud-top,
+  .hud-bottom {
+    position: absolute;
+    inset-inline: 0;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .hud-top {
+    top: 0;
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    background: linear-gradient(180deg, rgb(7 4 15 / 80%), rgb(7 4 15 / 0%));
+  }
+
+  .hud-bottom {
+    bottom: 0;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(0deg, rgb(7 4 15 / 62%), rgb(7 4 15 / 0%));
+  }
+
+  .brand,
+  .toolbar,
+  .compass,
+  .touch-controls > *,
+  .show-ui {
+    pointer-events: auto;
+  }
+}
+
+.brand {
+  min-width: 0;
+}
+
+.brand-title {
+  font-family: $font-display;
+  font-size: 0.95rem;
+  letter-spacing: 0.16em;
+  color: #c3cde3;
+
+  span {
+    color: $votive;
+  }
+}
+
+.now-playing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  color: $votive;
+
+  #track-title {
+    font-family: $font-display;
+    font-size: 1rem;
+  }
+
+  small {
+    color: $lichen;
+  }
+}
+
+.btn-hud {
+  --bs-btn-color: #{$frost};
+  --bs-btn-bg: #{rgb(13 8 28 / 72%)};
+  --bs-btn-border-color: #{$hairline};
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #{rgb(35 24 70 / 90%)};
+  --bs-btn-hover-border-color: #{$starlight};
+  --bs-btn-active-color: #ffe3a6;
+  --bs-btn-active-bg: #{rgb(70 52 16 / 85%)};
+  --bs-btn-active-border-color: #{$votive};
+  --bs-btn-focus-shadow-rgb: 121, 180, 255;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  backdrop-filter: blur(8px);
+
+  .icon svg {
+    display: block;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
+
+.toast-stack {
+  position: absolute;
+  top: 5.25rem;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: min(34rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+
+  .toast {
+    width: auto;
+    max-width: 100%;
+    border: 1px solid $hairline;
+    background: rgb(14 9 30 / 92%);
+    text-align: center;
+  }
+
+  .toast-discovery {
+    border-color: $votive;
+    font-family: $font-display;
+    color: #ffe3a6;
+    box-shadow: 0 0 28px rgb(227 188 106 / 28%);
+  }
+
+  .toast-error {
+    border-color: var(--bs-danger);
+  }
+}
+
+.telemetry {
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000;
+
+  div {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  dt {
+    font-weight: 500;
+    color: $lichen;
+  }
+
+  dd {
+    margin: 0;
+    color: $frost;
+  }
+}
+
+.hint {
+  flex: 1 1 0;
+  min-width: 0;
+  color: $lichen;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 3px #000;
+}
+
+// The signature element: an astrolabe that doubles as the map.
+.compass {
+  flex: 0 0 auto;
+  text-align: center;
+
+  canvas {
+    display: block;
+    width: 10rem;
+    height: 10rem;
+    filter: drop-shadow(0 4px 18px rgb(0 0 0 / 60%));
+  }
+
+  .waypoint {
+    min-height: 1.4rem;
+    font-family: $font-display;
+    font-size: 0.8rem;
+    color: $votive;
+  }
+}
+
+.touch-controls {
+  display: none;
+}
+
+#hud .show-ui {
+  display: none;
+  position: absolute;
+  right: 0.9rem;
+  bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  opacity: 0.45;
+}
+
+#hud.hud-hidden {
+  .hud-top,
+  .hud-bottom,
+  .toast-stack,
+  .touch-controls {
+    display: none !important;
+  }
+
+  .show-ui {
+    display: inline-flex;
+  }
+}
+
+#hud.hud-cinematic {
+  .hud-top,
+  .hud-bottom,
+  .touch-controls {
+    display: none !important;
+  }
+}
+
+#hud:not(.walking) .walk-only,
+#hud.walking .fly-only {
+  display: none;
+}
+
+// A side panel covers the right edge; keep the compass clear of it on wide screens,
+// and drop the hint rather than squeezing it into a column of single words.
+#hud.panel-open .hint {
+  visibility: hidden;
+}
+
+@media (width >= 992px) {
+  #hud.panel-open .hud-bottom {
+    right: 27.5rem;
+  }
+}
+
+@media (width < 768px) {
+  .brand-title {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+  }
+
+  .toolbar .btn-hud {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding-inline: 0.45rem;
+  }
+
+  .telemetry .perf,
+  .hint {
+    display: none;
+  }
+
+  .compass canvas {
+    width: 7.5rem;
+    height: 7.5rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .hint {
+    display: none;
+  }
+
+  // Keep notices clear of the wrapped toolbar: put them above the thumb controls.
+  #hud .toast-stack {
+    top: auto;
+    bottom: 12.5rem;
+  }
+
+  // Thumbs own the bottom of the screen, so the map and readouts move up.
+  #hud .hud-bottom {
+    top: 8.5rem;
+    bottom: auto;
+    flex-direction: row-reverse;
+    align-items: flex-start !important;
+    background: none;
+  }
+
+  .telemetry {
+    flex-direction: column;
+    font-size: 0.9rem;
+  }
+
+  .compass canvas {
+    width: 6.5rem;
+    height: 6.5rem;
+  }
+
+  .touch-controls {
+    display: flex;
+    position: absolute;
+    inset-inline: 1rem;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .joystick {
+    position: relative;
+    width: 8.5rem;
+    height: 8.5rem;
+    border: 1px solid $hairline;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(40 22 80 / 55%), rgb(10 6 18 / 70%));
+    touch-action: none;
+  }
+
+  .knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: -1.625rem 0 0 -1.625rem;
+    border: 1px solid $votive;
+    border-radius: 50%;
+    background: rgb(121 180 255 / 28%);
+    box-shadow: 0 0 18px rgb(121 180 255 / 35%);
+    pointer-events: none;
+  }
+
+  .touch-buttons .btn-hud {
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 50%;
+    touch-action: none;
+    user-select: none;
+  }
+}

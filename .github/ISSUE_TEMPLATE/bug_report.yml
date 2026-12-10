@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in the mountain misbehaves.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you saw.
+    validations:
+      required: true
+  - type: input
+    id: share
+    attributes:
+      label: Share code
+      description: World builds, then Share and save. Lets us rebuild the exact mountain.
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and GPU
+      placeholder: Chrome 140, Windows 11, RTX 4070
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors
+      render: text

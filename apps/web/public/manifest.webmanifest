@@ -1,0 +1,11 @@
+{
+  "name": "Crystal Mountain Requiem",
+  "short_name": "Crystal Mountain",
+  "description": "Explore a 3D mountain of living crystal with a ten-piece procedural orchestra.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07040f",
+  "theme_color": "#07040f",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

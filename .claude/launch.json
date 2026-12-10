@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cmr-start",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--no-warnings=ExperimentalWarning", "apps/server/src/main.ts"],
+      "port": 8787
+    },
+    {
+      "name": "cmr-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 5173
+    }
+  ]
+}
