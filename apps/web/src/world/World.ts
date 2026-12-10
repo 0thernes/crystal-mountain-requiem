@@ -28,7 +28,7 @@ export class World {
   }
 
   async build(params: WorldParams, tier: Tier, progress: (message: string) => void): Promise<void> {
-    const hf = await generateHeightfield({ seed: params.seed, water: params.water, n: tier.terrain }, (v) =>
+    const hf = await generateHeightfield({ seed: params.seed, n: tier.terrain }, (v) =>
       progress(`Carving the mountain ${Math.round(v * 100)}%`),
     );
     for (const mesh of this.meshes) disposeObject(this.scene, mesh);

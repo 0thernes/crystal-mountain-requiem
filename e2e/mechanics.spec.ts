@@ -55,9 +55,11 @@ test('measuring a shard reports anti-correlated results', async ({ page }) => {
   await expect.poll(() => unlocked(page)).toContain('entangle');
 });
 
-test('passing through the gate moves to the next mountain', async ({ page }) => {
+test('walking through the gate moves to the next mountain', async ({ page }) => {
   await enter(page);
-  await game(page, 'a.gateReadyAt = 0; const g = a.mystic.gateCenter; a.player.place(g.x, g.y, g.z, 0, 0);');
+  await page.keyboard.press('KeyG');
+  // Eye height on the ground under the ring, which is how a walker arrives.
+  await game(page, 'a.gateReadyAt = 0; const g = a.mystic.gateCenter; a.player.place(g.x, g.y - 6.8, g.z, 0, 0);');
   await expect(page.locator('#t-build')).toHaveText('Aurora Night', { timeout: 120_000 });
   expect(await unlocked(page)).toContain('gate');
 });
@@ -167,6 +169,18 @@ test('every mixer and lens slider opens where its setting is', async ({ page }) 
      });`,
   );
   expect(wrong).toEqual([]);
+});
+
+test('the third-person camera stays above the lake', async ({ page }) => {
+  await enter(page);
+  await page.keyboard.press('KeyV');
+  await page.keyboard.press('KeyG');
+  // On foot on the water, looking as far up as the view allows: the camera swings low behind.
+  await game(page, 'a.player.place(-72, a.current.params.water + 0.35, 58, 0, 1.35);');
+  const start = await game<number>(page, 'return a.clock;');
+  await expect.poll(() => game<number>(page, 'return a.clock;'), { timeout: 90_000 }).toBeGreaterThan(start + 2);
+  const above = await game<number>(page, 'return a.engine.camera.position.y - a.current.params.water;');
+  expect(above).toBeGreaterThan(0.3);
 });
 
 test('the percussion climax plays without audio errors', async ({ page }) => {

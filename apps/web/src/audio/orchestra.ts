@@ -7,6 +7,7 @@ import {
   Filter,
   FMSynth,
   Gain,
+  gainToDb,
   getDestination,
   Limiter,
   MembraneSynth,
@@ -116,7 +117,8 @@ export function createOrchestra(): Orchestra {
     channels.strings,
   );
 
-  const pad = poly(8, -12, { oscillator: { type: 'fatsine', count: 3, spread: 22 }, envelope: envelope(2.5, 1, 0.9, 4) });
+  // A chosen chord voice adds the string chords to its own part, and long releases overlap.
+  const pad = poly(32, -12, { oscillator: { type: 'fatsine', count: 3, spread: 22 }, envelope: envelope(2.5, 1, 0.9, 4) });
   pad.chain(new Filter({ frequency: 700, type: 'lowpass' }), channels.strings);
 
   // Piano: a decaying body plus a short octave partial for the hammer.
@@ -162,8 +164,10 @@ export function createOrchestra(): Orchestra {
   horns.volume.value = -13;
   horns.connect(channels.brass);
 
+  // A plucked string has no velocity of its own, so each pluck sets its string's level.
+  const harpLevel = 3;
   const harpStrings = Array.from({ length: 10 }, () => {
-    const pluck = new PluckSynth({ attackNoise: 0.7, dampening: 3600, resonance: 0.93, release: 1.4, volume: -5 });
+    const pluck = new PluckSynth({ attackNoise: 0.7, dampening: 3600, resonance: 0.93, release: 1.4, volume: harpLevel });
     return pluck.connect(channels.harp);
   });
   let nextString = 0;
@@ -210,7 +214,7 @@ export function createOrchestra(): Orchestra {
   }
   mouth.chain(new Vibrato({ frequency: 4.3, depth: 0.05, wet: 0.7 }), channels.choir);
 
-  const organ = poly(12, -14, {
+  const organ = poly(32, -14, {
     oscillator: { type: 'custom', partials: [1, 0.55, 0.35, 0.28, 0.18, 0.12, 0.08] },
     envelope: envelope(0.35, 0.2, 1, 1.3),
   });
@@ -245,8 +249,12 @@ export function createOrchestra(): Orchestra {
       breath.triggerAttackRelease(Math.min(0.6, Time(d).toSeconds() * 0.6), t, v * 0.6);
     },
     horns: (m, d, t, v) => horns.triggerAttackRelease(names(m), d, t, v),
-    harp: (m, _d, t) => {
-      for (const note of names(m)) harpStrings[nextString++ % harpStrings.length]!.triggerAttack(note, t);
+    harp: (m, _d, t, v) => {
+      for (const note of names(m)) {
+        const string = harpStrings[nextString++ % harpStrings.length]!;
+        string.volume.setValueAtTime(harpLevel + gainToDb(v), t);
+        string.triggerAttack(note, t);
+      }
     },
     bells: (m, d, t, v) => bells.triggerAttackRelease(names(m), d, t, v),
     choir: sustained(choir),

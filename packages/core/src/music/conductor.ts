@@ -165,7 +165,13 @@ function playLines(ctx: SectionContext): void {
     ['counter', section.counter],
   ] as const) {
     if (!part) continue;
-    const inst = role === 'melody' && options.melodyVoice ? options.melodyVoice : part.inst;
+    let inst = part.inst;
+    if (options.melodyVoice) {
+      if (role === 'melody') inst = options.melodyVoice;
+      // Both lines on one single-voice instrument would cut each other off, so the counter
+      // takes over the instrument the melody was written for.
+      else if (part.inst === options.melodyVoice && section.melody) inst = section.melody.inst;
+    }
     for (const note of parseLine(part.line).notes) {
       const beat = ctx.start + note.beat;
       const human = 1 - options.humanize * 0.18 * ctx.rnd();

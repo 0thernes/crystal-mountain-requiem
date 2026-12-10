@@ -16,6 +16,7 @@ export class MysticSystem {
   orbitals: OrbitalCloud[] = [];
   readonly wisp: Wisp;
   gateCenter = new Vector3();
+  gateYaw = 0;
   singularityCenter = new Vector3();
   monolithGround = 0;
   private singularity: Group | null = null;
@@ -77,6 +78,7 @@ export class MysticSystem {
     this.keep(ruins.group);
     const gate = createGate(ctx);
     this.gateCenter = gate.center;
+    this.gateYaw = gate.yaw;
     this.keep(gate.group);
     this.keep(createBeams(ctx));
 

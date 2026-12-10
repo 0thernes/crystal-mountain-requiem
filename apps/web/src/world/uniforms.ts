@@ -17,6 +17,10 @@ export const U = {
   uFogDensity: { value: 0.0042 },
   uWater: { value: 6 },
   uWind: { value: 0.45 },
+  /** Wind integrated over time, so changing the wind never teleports what it carries. */
+  uWindTravel: { value: 0 },
+  /** Drawing-buffer height over 900, so point sprites keep their size at any resolution. */
+  uPointScale: { value: 1 },
   uVein: { value: 1 },
   uLey: { value: 1 },
   uMist: { value: 1 },

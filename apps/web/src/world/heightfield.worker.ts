@@ -2,7 +2,6 @@ import { createHeightfield, fillHeightRows, makeHeightFn, type Heightfield } fro
 
 export interface HeightfieldRequest {
   seed: number;
-  water: number;
   n: number;
 }
 
@@ -11,9 +10,9 @@ export type HeightfieldMessage = { type: 'progress'; value: number } | { type: '
 const scope = self as unknown as Worker;
 
 scope.onmessage = (event: MessageEvent<HeightfieldRequest>) => {
-  const { seed, water, n } = event.data;
+  const { seed, n } = event.data;
   const hf = createHeightfield(n);
-  const fn = makeHeightFn(seed, water);
+  const fn = makeHeightFn(seed);
   const chunk = 16;
   for (let j = 0; j < n; j += chunk) {
     fillHeightRows(hf, fn, j, Math.min(n, j + chunk));

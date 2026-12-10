@@ -7,6 +7,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import cinemaFragment from '../shaders/cinema.frag.glsl?raw';
+import { U } from '../world/uniforms.ts';
 
 const cinemaShader = {
   name: 'CinemaShader',
@@ -61,6 +62,7 @@ export class PostFx {
     this.composer.setPixelRatio(pixelRatio);
     this.composer.setSize(width, height);
     this.uniform<Vector2>('uRes').value.set(width * pixelRatio, height * pixelRatio);
+    U.uPointScale.value = (height * pixelRatio) / 900;
   }
 
   render(): void {

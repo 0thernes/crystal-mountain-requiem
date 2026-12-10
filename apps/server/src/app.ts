@@ -64,7 +64,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   journalRoutes(app, db);
 
   if (options.staticDir) {
-    await app.register(fastifyStatic, { root: options.staticDir, wildcard: false });
+    await app.register(fastifyStatic, { root: options.staticDir });
   }
   app.setNotFoundHandler((request, reply) => {
     const wantsPage =

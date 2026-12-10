@@ -23,13 +23,13 @@ export function createRain(scene: Scene): LineSegments {
     transparent: true,
     depthWrite: false,
     vertexShader: /* glsl */ `
-      attribute float aEnd; uniform float uTime; uniform float uWind; uniform vec3 uCamPos;
+      attribute float aEnd; uniform float uTime; uniform float uWind; uniform float uWindTravel; uniform vec3 uCamPos;
       varying float vA;
       void main() {
         float speed = 26.0 + position.x * 10.0;
         vec3 p = vec3(position.x * ${BOX.toFixed(1)}, position.y * ${HEIGHT.toFixed(1)}, position.z * ${BOX.toFixed(1)});
         p.y = mod(p.y - uTime * speed, ${HEIGHT.toFixed(1)});
-        p.x = mod(p.x + uTime * uWind * 6.0 - uCamPos.x, ${BOX.toFixed(1)}) - ${(BOX / 2).toFixed(1)} + uCamPos.x;
+        p.x = mod(p.x + uWindTravel * 6.0 - uCamPos.x, ${BOX.toFixed(1)}) - ${(BOX / 2).toFixed(1)} + uCamPos.x;
         p.z = mod(p.z - uCamPos.z, ${BOX.toFixed(1)}) - ${(BOX / 2).toFixed(1)} + uCamPos.z;
         p.y += uCamPos.y - ${(HEIGHT / 2).toFixed(1)};
         p += vec3(uWind * 0.25, 1.0, 0.0) * aEnd * 0.9;

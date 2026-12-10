@@ -110,7 +110,9 @@
 
 .channel {
   display: grid;
-  grid-template-columns: 6.5rem 1fr 2.25rem 2.25rem;
+
+  // Wide enough for the longest channel name, "Choir and organ".
+  grid-template-columns: 7.75rem 1fr 2.25rem 2.25rem;
   align-items: center;
   gap: 0.4rem;
   margin-bottom: 0.3rem;

@@ -112,16 +112,19 @@ export class Jellies {
         if (sampleHeight(hf, x, z) <= ctx.snowLine) break;
       }
       phase[i] = rnd();
-      this.drift.push({
-        x,
-        z,
-        radius: 6 + rnd() * 18,
-        speed: 0.03 + rnd() * 0.05,
-        phase: rnd() * TAU,
-        base: Math.max(sampleHeight(hf, x, z), ctx.params.water) + 9 + rnd() * 22,
-        scale: 0.7 + rnd() * 1.4,
-        pulsePhase: phase[i]!,
-      });
+      const radius = 6 + rnd() * 18;
+      const speed = 0.03 + rnd() * 0.05;
+      const start = rnd() * TAU;
+      const cruise = Math.max(sampleHeight(hf, x, z), ctx.params.water) + 9 + rnd() * 22;
+      const scale = 0.7 + rnd() * 1.4;
+      // Lift any whose circle would cross higher ground: room for the bob and the trailing tentacles.
+      let crest = 0;
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * TAU;
+        crest = Math.max(crest, sampleHeight(hf, x + Math.cos(a) * radius, z + Math.sin(a) * radius));
+      }
+      const base = Math.max(cruise, crest + 3.7 + 3.5 * scale);
+      this.drift.push({ x, z, radius, speed, phase: start, base, scale, pulsePhase: phase[i]! });
     }
     geometry.setAttribute('aPhase', new InstancedBufferAttribute(phase, 1));
     this.mesh.frustumCulled = false;

@@ -25,3 +25,19 @@ export const LEY_LINES: ReadonlyArray<readonly [SiteId, SiteId]> = [
   ['summit', 'gate'],
   ['monolith', 'lake'],
 ];
+
+type Point = { x: number; y: number; z: number };
+
+/**
+ * Whether a point is going through the gate: anywhere inside the ring in flight, or on foot across
+ * the ground under it. `yaw` is the direction the gate faces.
+ */
+export function passesGate(point: Point, center: Point, yaw: number): boolean {
+  const dx = point.x - center.x;
+  const dy = point.y - center.y;
+  const dz = point.z - center.z;
+  // A slab deep enough that the fastest flight cannot step over it between two frames.
+  if (Math.abs(dx * Math.sin(yaw) + dz * Math.cos(yaw)) >= 2) return false;
+  const across = Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw));
+  return Math.hypot(across, dy) < 6.5 || (dy < 0 && dy > -7.5 && across < 3.5);
+}

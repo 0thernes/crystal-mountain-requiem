@@ -6,6 +6,7 @@ import {
   findDiscovery,
   findPreset,
   mulberry32,
+  passesGate,
   PRESETS,
   sampleNormal,
   SITES,
@@ -155,6 +156,15 @@ export class App {
     // Accordion sections are wired by Bootstrap's data API once the module is loaded.
     void Collapse;
 
+    // Listening counts by the clock, not by frames: the music keeps playing while the tab is hidden.
+    let heardAt = performance.now();
+    window.setInterval(() => {
+      const now = performance.now();
+      const seconds = Math.min(5, (now - heardAt) / 1000);
+      heardAt = now;
+      if (this.ready && this.audio.playing) this.journal.listen(seconds, this.audio.song.id);
+    }, 1000);
+
     this.audio.onChange = () => {
       this.mixerPanel.sync();
       if (this.audio.ready) this.hud.setMusic(this.audio.playing, this.audio.song.title, this.audio.song.subtitle);
@@ -253,6 +263,7 @@ export class App {
       const params = this.current.params;
       this.life.dispose();
       this.mystic.dispose();
+      U.uWindTravel.value = 0;
       await this.world.build(params, tier, progress);
       const ctx: BuildContext = {
         scene: this.engine.scene,
@@ -610,10 +621,10 @@ export class App {
         water: params.water,
         colliders: this.world.colliders,
       });
-      updateCamera(camera, this.player, this.settings.view, dt, (x, z) => this.world.heightAt(x, z));
+      updateCamera(camera, this.player, this.settings.view, dt, (x, z) => this.world.heightAt(x, z), params.water);
     }
     camera.getWorldDirection(this.viewDirection);
-    this.applyAtmosphere(t);
+    this.applyAtmosphere(dt, t);
 
     const position = this.player.position;
     this.life.update(dt, t, position, this.player.horizontalSpeed);
@@ -628,7 +639,7 @@ export class App {
     this.engine.render();
   }
 
-  private applyAtmosphere(t: number): void {
+  private applyAtmosphere(dt: number, t: number): void {
     const params = this.current.params;
     const { camera, post, renderer } = this.engine;
     const glitch = this.settings.reduceFlashing ? Math.min(params.glitch, 0.15) : params.glitch;
@@ -639,6 +650,7 @@ export class App {
     U.uAurora.value = params.aurora;
     U.uGlitch.value = glitch;
     U.uWind.value = params.wind;
+    U.uWindTravel.value += params.wind * dt;
     U.uRain.value = params.rain;
     U.uVein.value = params.vein;
     U.uLey.value = params.ley;
@@ -648,6 +660,7 @@ export class App {
     if (params.water !== this.appliedWater) {
       this.appliedWater = params.water;
       this.world.setWaterLevel(params.water);
+      this.compass.setTerrain(this.world.heightfield, params.water, this.world.snowLine);
     }
     renderer.toneMappingExposure = this.world.lighting.update(params, this.player.position, this.settings.lens.exposure);
     this.world.sky.dome.position.copy(camera.position);
@@ -668,7 +681,7 @@ export class App {
 
   private checkGate(): void {
     if (this.film.active || this.clock < this.gateReadyAt) return;
-    if (this.player.position.distanceTo(this.mystic.gateCenter) > 5.5) return;
+    if (!passesGate(this.player.position, this.mystic.gateCenter, this.mystic.gateYaw)) return;
     this.gateReadyAt = this.clock + 10;
     this.journal.record('gate');
     const index = PRESETS.findIndex((p) => p.id === this.current.presetId);
@@ -689,8 +702,6 @@ export class App {
     if (!this.audio.ready) return;
     const params = this.current.params;
     const p = this.player.position;
-    if (this.audio.playing) this.journal.listen(dt, this.audio.song.id);
-
     if ((this.timers.sound += dt) > 0.1) {
       this.timers.sound = 0;
       this.audio.updateAmbience(t, {

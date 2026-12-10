@@ -13,6 +13,7 @@ export function updateCamera(
   view: ViewMode,
   dt: number,
   heightAt: (x: number, z: number) => number,
+  water: number,
 ): void {
   if (view === 'first') {
     camera.position.copy(player.position);
@@ -23,7 +24,7 @@ export function updateCamera(
     cos = Math.cos(player.yaw);
   const p = player.position;
   desired.set(p.x + sin * 9, p.y + 3.4 - player.pitch * 3, p.z + cos * 9);
-  desired.y = Math.max(desired.y, heightAt(desired.x, desired.z) + 1.2);
+  desired.y = Math.max(desired.y, heightAt(desired.x, desired.z) + 1.2, water + 0.5);
   camera.position.set(
     damp(camera.position.x, desired.x, 0.0005, dt),
     damp(camera.position.y, desired.y, 0.0005, dt),

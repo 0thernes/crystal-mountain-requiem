@@ -109,6 +109,13 @@ export interface QualityChange {
 
 const EVALUATE_EVERY = 2.5;
 const MIN_SCALE = 0.7;
+/** Slower than this and something must give. A 30 fps battery cap (33 ms a frame) is not slow. */
+const TOO_SLOW = 1 / 28;
+const SMOOTH = 1 / 55;
+/** Far faster than 60 Hz: room for a richer tier than the one chosen. */
+const SPARE = 1 / 90;
+/** Smooth windows before retrying a tier that was given up, as vsync hides any spare capacity. */
+const RETRY_AFTER = 12;
 
 /**
  * Adaptive quality: first trade resolution, then tiers. Hysteresis (several good windows before
@@ -119,14 +126,21 @@ export class AdaptiveQuality {
   private frames = 0;
   private goodWindows = 0;
   private current: QualityChange;
+  /** The tier asked for; recovery climbs back to it without needing spare capacity. */
+  private target: TierIndex;
+  private retrying = false;
+  private gaveUp = false;
 
   constructor(tier: TierIndex) {
     this.current = { tier, scale: 1 };
+    this.target = tier;
   }
 
   reset(tier: TierIndex): void {
     this.current = { tier, scale: 1 };
+    this.target = tier;
     this.elapsed = this.frames = this.goodWindows = 0;
+    this.retrying = this.gaveUp = false;
   }
 
   /** Feed one frame; returns a new setting when it changes. */
@@ -138,19 +152,30 @@ export class AdaptiveQuality {
     this.elapsed = this.frames = 0;
     let { tier, scale } = this.current;
 
-    if (frameTime > 1 / 32) {
+    if (frameTime > TOO_SLOW) {
       this.goodWindows = 0;
+      // A retried tier that cannot be held is not tried again.
+      if (this.retrying) this.gaveUp = true;
       if (scale > MIN_SCALE + 0.01) scale = Math.max(MIN_SCALE, scale - 0.15);
       else if (tier < 3) {
         tier = (tier + 1) as TierIndex;
         scale = 1;
       }
-    } else if (frameTime < 1 / 55) {
+    } else if (frameTime < SMOOTH) {
       this.goodWindows++;
       if (this.goodWindows >= 3) {
-        this.goodWindows = 0;
-        if (scale < 1) scale = Math.min(1, scale + 0.15);
-        else if (frameTime < 1 / 90 && tier > 0) tier = (tier - 1) as TierIndex;
+        this.retrying = false;
+        if (scale < 1) {
+          scale = Math.min(1, scale + 0.15);
+          this.goodWindows = 0;
+        } else if (frameTime < SPARE && tier > 0) {
+          tier = (tier - 1) as TierIndex;
+          this.goodWindows = 0;
+        } else if (tier > this.target && !this.gaveUp && this.goodWindows >= RETRY_AFTER) {
+          tier = (tier - 1) as TierIndex;
+          this.goodWindows = 0;
+          this.retrying = true;
+        }
       }
     } else this.goodWindows = 0;
 

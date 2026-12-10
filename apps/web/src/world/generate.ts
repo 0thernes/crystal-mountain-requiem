@@ -3,7 +3,7 @@ import type { HeightfieldMessage, HeightfieldRequest } from './heightfield.worke
 
 /** Computes the heightfield off the main thread, falling back to the main thread if workers fail. */
 export function generateHeightfield(request: HeightfieldRequest, onProgress: (value: number) => void): Promise<Heightfield> {
-  const fallback = () => buildHeightfield(request.seed, request.water, request.n);
+  const fallback = () => buildHeightfield(request.seed, request.n);
   return new Promise((resolve) => {
     let worker: Worker;
     try {

@@ -48,6 +48,14 @@ describe('health and static files', () => {
     expect(api.statusCode).toBe(404);
     expect(api.json().error).toBe('not_found');
   });
+
+  it('serves files from a client rebuilt while the server runs', async () => {
+    await writeFile(join(dir, 'web', 'rebuilt-3f9a.js'), 'export {};');
+    const res = await app.inject({ url: '/rebuilt-3f9a.js' });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toContain('javascript');
+    expect((await app.inject({ url: '/missing.js' })).statusCode).toBe(404);
+  });
 });
 
 describe('worlds', () => {

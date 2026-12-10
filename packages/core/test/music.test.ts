@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   composeScore,
   DEFAULT_PERFORMANCE,
+  MELODY_VOICES,
   midiToNote,
   noteToMidi,
   parseChord,
@@ -88,10 +89,27 @@ describe('composeScore', () => {
     expect(composeScore(song, { ...DEFAULT_PERFORMANCE, variation: 2 })).not.toEqual(composeScore(song));
   });
 
-  it('applies the melody voice override', () => {
+  it.each([null, ...MELODY_VOICES.map(([id]) => id)])('never asks a wind for two notes at once (melody: %s)', (voice) => {
+    for (const song of SONGS) {
+      const score = composeScore(song, { ...DEFAULT_PERFORMANCE, melodyVoice: voice });
+      for (const inst of ['oboe', 'duduk', 'flute'] as const) {
+        const events = [...(score.events[inst] ?? [])].sort((a, b) => a.beat - b.beat);
+        for (let i = 1; i < events.length; i++) {
+          const free = events[i - 1]!.beat + events[i - 1]!.beats;
+          expect(events[i]!.beat, `${song.id}: ${inst} at beat ${events[i]!.beat}`).toBeGreaterThanOrEqual(free - 1e-9);
+        }
+      }
+    }
+  });
+
+  it('moves the melody to the chosen voice, trading places with a counter-line already on it', () => {
     const song = SONGS.find((s) => s.id === 'ash')!;
-    const score = composeScore(song, { ...DEFAULT_PERFORMANCE, melodyVoice: 'duduk' });
-    expect(score.events.oboe).toBeUndefined();
-    expect(score.events.duduk!.length).toBeGreaterThan(0);
+    const notes = (voice: InstrumentId | null, inst: InstrumentId) =>
+      (composeScore(song, { ...DEFAULT_PERFORMANCE, melodyVoice: voice }).events[inst] ?? []).map(
+        (e) => `${e.beat}:${e.notes[0]}`,
+      );
+    expect(notes('duduk', 'duduk')).toEqual(expect.arrayContaining(notes(null, 'oboe')));
+    expect(notes('duduk', 'oboe').length).toBeGreaterThan(0);
+    expect(notes(null, 'duduk')).toEqual(expect.arrayContaining(notes('duduk', 'oboe')));
   });
 });

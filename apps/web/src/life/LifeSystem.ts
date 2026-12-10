@@ -110,10 +110,11 @@ export class LifeSystem {
         twinkle: 0.9,
         useFog: true,
         soft: 1.6,
+        follow: 'ground',
         place: (_, r) => {
           const x = (r() * 2 - 1) * WORLD.bound,
             z = (r() * 2 - 1) * WORLD.bound;
-          return [x, ground(x, z) + 0.5 + r() ** 2 * 14, z];
+          return [x, 0.5 + r() ** 2 * 14, z];
         },
       }),
     );
@@ -130,17 +131,16 @@ export class LifeSystem {
         fogTint: true,
         soft: 0.55,
         order: 6,
+        follow: 'surface',
         place: (_, r) => {
           let x = 0,
-            z = 0,
-            y = 0;
+            z = 0;
           for (let tries = 0; tries < 30; tries++) {
             x = (r() * 2 - 1) * WORLD.bound;
             z = (r() * 2 - 1) * WORLD.bound;
-            y = ground(x, z);
-            if (y <= params.water + 14) break;
+            if (ground(x, z) <= params.water + 14) break;
           }
-          return [x, Math.max(y, params.water) + 2 + r() * 5, z];
+          return [x, 2 + r() * 5, z];
         },
       }),
     );

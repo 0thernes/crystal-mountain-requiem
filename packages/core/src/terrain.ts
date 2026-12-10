@@ -15,8 +15,11 @@ export interface Heightfield {
   max: number;
 }
 
-/** Builds the analytic terrain function for a seed. The lake bed follows the water level. */
-export function makeHeightFn(seed: number, waterLevel: number): HeightFn {
+/** The water level the lake bed is carved for. Fixed, so the water slider never reshapes the ground. */
+const LAKE_LEVEL = 5.5;
+
+/** Builds the analytic terrain function for a seed. */
+export function makeHeightFn(seed: number): HeightFn {
   const rnd = mulberry32(seed);
   const sxA = new Simplex2(rnd);
   const sxB = new Simplex2(rnd);
@@ -75,7 +78,7 @@ export function makeHeightFn(seed: number, waterLevel: number): HeightFn {
     let y = base(x, z);
     const lakeDistance = Math.hypot(x - lake.x, z - lake.z);
     const lakeWeight = smoothstep(lake.r + 34, lake.r * 0.55, lakeDistance);
-    const bowl = waterLevel - 3.2 - 5.5 * smoothstep(lake.r, 0, lakeDistance);
+    const bowl = LAKE_LEVEL - 3.2 - 5.5 * smoothstep(lake.r, 0, lakeDistance);
     y = lerp(y, bowl, lakeWeight);
     for (const f of flats) {
       const k = smoothstep(f.r + 16, f.r, Math.hypot(x - f.x, z - f.z));
@@ -106,9 +109,9 @@ export function fillHeightRows(hf: Heightfield, fn: HeightFn, from: number, to: 
   }
 }
 
-export function buildHeightfield(seed: number, waterLevel: number, n: number): Heightfield {
+export function buildHeightfield(seed: number, n: number): Heightfield {
   const hf = createHeightfield(n);
-  fillHeightRows(hf, makeHeightFn(seed, waterLevel), 0, n);
+  fillHeightRows(hf, makeHeightFn(seed), 0, n);
   return hf;
 }
 
@@ -131,6 +134,14 @@ export function sampleNormal(hf: Heightfield, x: number, z: number): { x: number
   const hz = sampleHeight(hf, x, z + e) - sampleHeight(hf, x, z - e);
   const len = Math.hypot(-hx, 2 * e, -hz);
   return { x: -hx / len, y: (2 * e) / len, z: -hz / len };
+}
+
+/**
+ * Rotation about a creature's local X axis, applied after its yaw, that lays its +Z (head) end
+ * along the ground. Negative lifts the nose, as facing uphill requires.
+ */
+export function slopePitch(normal: { x: number; y: number; z: number }, yaw: number): number {
+  return Math.atan2(normal.x * Math.sin(yaw) + normal.z * Math.cos(yaw), normal.y);
 }
 
 export interface GroundRules {

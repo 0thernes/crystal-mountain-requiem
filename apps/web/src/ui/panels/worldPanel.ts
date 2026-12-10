@@ -43,10 +43,10 @@ const LENS_FORMAT: Partial<Record<LensKey, (v: number) => string>> = {
   fov: (v) => `${v}°`,
 };
 
-const GROUPS: Array<[string, ParamKey[], boolean]> = [
-  ['Atmosphere', ['time', 'daySpeed', 'fog', 'aurora', 'wind', 'rain', 'glitch', 'water'], false],
-  ['Light and ground', ['vein', 'ley', 'mist', 'relief'], false],
-  ['Life', ['flora', 'fauna'], false],
+const GROUPS: Array<[string, ParamKey[]]> = [
+  ['Atmosphere', ['time', 'daySpeed', 'fog', 'aurora', 'wind', 'rain', 'glitch', 'water']],
+  ['Light and ground', ['vein', 'ley', 'mist', 'relief']],
+  ['Life', ['flora', 'fauna']],
 ];
 
 export class WorldPanel {
@@ -63,7 +63,7 @@ export class WorldPanel {
     body.replaceChildren(
       accordion('world-sections', [
         { title: 'Builds', body: this.builds(), open: true },
-        ...GROUPS.map(([title, keys]) => ({ title, body: this.params(keys, title === 'Life') })),
+        ...GROUPS.map(([title, keys]) => ({ title, body: this.params(keys) })),
         { title: 'Share and save', body: this.share() },
         { title: 'Lens', body: this.lens() },
         { title: 'Quality and comfort', body: this.comfort() },
@@ -140,7 +140,7 @@ export class WorldPanel {
     ];
   }
 
-  private params(keys: ParamKey[], withRebuild: boolean): Node[] {
+  private params(keys: ParamKey[]): Node[] {
     const rows: Node[] = keys.map((key) => {
       const spec = PARAM_SPECS[key];
       const s = slider({
@@ -159,7 +159,7 @@ export class WorldPanel {
       this.sliders.set(key, s);
       return s.root;
     });
-    if (withRebuild && keys.some((k) => REBUILD_KEYS.has(k))) {
+    if (keys.some((k) => REBUILD_KEYS.has(k))) {
       rows.push(button('Rebuild to apply', () => this.host.rebuild()));
     }
     return rows;

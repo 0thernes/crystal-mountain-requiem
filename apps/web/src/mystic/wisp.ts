@@ -15,6 +15,7 @@ import {
   type Vector3,
 } from 'three';
 import { glowTexture } from '../engine/textures.ts';
+import { U } from '../world/uniforms.ts';
 
 const TRAIL = 90;
 
@@ -61,8 +62,9 @@ export class Wisp {
         transparent: true,
         depthWrite: false,
         blending: AdditiveBlending,
+        uniforms: { uPointScale: U.uPointScale },
         vertexShader:
-          'attribute float aAge; varying float vAge; void main(){ vAge = aAge; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = (1.0-aAge)*(2.5 + 20.0/max(-mv.z,1.0)) * 6.0; gl_Position = projectionMatrix*mv; }',
+          'attribute float aAge; varying float vAge; uniform float uPointScale; void main(){ vAge = aAge; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = (1.0-aAge)*(2.5 + 20.0/max(-mv.z,1.0)) * 6.0 * uPointScale; gl_Position = projectionMatrix*mv; }',
         fragmentShader:
           'varying float vAge; void main(){ float d = length(gl_PointCoord-0.5)*2.0; vec3 col = mix(vec3(0.55,0.75,1.0), vec3(0.9,0.6,1.0), vAge); gl_FragColor = vec4(col, smoothstep(1.0,0.0,d)*(1.0-vAge)*0.7); }',
       }),

@@ -156,7 +156,7 @@ export class Ambience {
     const mix = this.mix();
     if (!mix.ambience.chimes || mix.ambienceLevel === 0) return;
     const degree = song.scale[Math.floor(Math.random() * song.scale.length)]!;
-    const note = midiToNote(72 + song.root + degree + (Math.random() < 0.3 ? 12 : 0));
+    const note = midiToNote(72 + song.root + degree + mix.transpose + (Math.random() < 0.3 ? 12 : 0));
     this.chimePan.pan.rampTo(clamp(pan, -1, 1), 0.05);
     this.chime.triggerAttackRelease(note, 2.5, now() + 0.01, clamp(velocity * mix.ambienceLevel, 0.05, 1));
   }

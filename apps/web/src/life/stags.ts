@@ -1,4 +1,4 @@
-import { clamp, lerp, sampleHeight, sampleNormal, TAU, WORLD, wrapAngle, type Random } from '@cmr/core';
+import { clamp, lerp, sampleHeight, sampleNormal, slopePitch, TAU, WORLD, wrapAngle, type Random } from '@cmr/core';
 import {
   AdditiveBlending,
   CapsuleGeometry,
@@ -232,6 +232,6 @@ export class Stag {
     this.object.position.copy(this.position);
     this.object.rotation.set(0, this.yaw, 0);
     const n = sampleNormal(this.ctx.hf, this.position.x, this.position.z);
-    this.object.rotateX(Math.atan2(-(n.x * Math.sin(this.yaw) + n.z * Math.cos(this.yaw)), n.y) * 0.8);
+    this.object.rotateX(slopePitch(n, this.yaw) * 0.8);
   }
 }

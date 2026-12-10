@@ -73,8 +73,8 @@ legacy/       The original single-file version, kept for reference
 13. Accessibility: labelled controls, keyboard operation, live notices, comfort settings
 14. REST API with validation, rate limiting, security headers and delete tokens
 15. SQLite storage with versioned migrations
-16. 63 unit and API tests (Vitest)
-17. 17 end-to-end tests (Playwright, real WebGL)
+16. 79 unit and API tests (Vitest)
+17. 19 end-to-end tests (Playwright, real WebGL)
 18. A single quality gate: `npm run verify`
 19. ESLint, Stylelint and Prettier
 20. GitHub Actions: verify on Node 22 and 24, browser tests, container smoke test, dependency audit

@@ -131,6 +131,9 @@ test('rebuilding frees what it replaces and the water slider moves the water', a
   await page.locator('#panel-world .accordion-button', { hasText: 'Atmosphere' }).click();
   await page.locator('#param-water').fill('15');
   await expect.poll(() => waterHeight(page)).toBe(15);
+  // The water moves at once; the shore life catches up on a rebuild, which the panel offers.
+  const atmosphere = page.locator('#panel-world .accordion-item', { hasText: 'Atmosphere' });
+  await expect(atmosphere.getByRole('button', { name: 'Rebuild to apply' })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -171,6 +174,36 @@ test('journal, photo, gallery and share codes work end to end', async ({ page })
   await page.getByLabel('Name for this world').fill('Kept ridge');
   await page.locator('#panel-world').getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('#panel-world .library')).toContainText('Kept ridge');
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test('panel controls and channel names fit the screen', async ({ page }) => {
+    await enter(page);
+    await page.locator('[data-action="world"]').click();
+    await page.locator('#panel-world .accordion-button', { hasText: 'Share and save' }).click();
+    for (const name of ['Copy share code', 'Copy link']) {
+      const button = page.getByRole('button', { name, exact: true });
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+    await page.screenshot({ path: 'test-results/phone-share.png' });
+
+    await page.keyboard.press('Escape');
+    await page.locator('[data-action="mixer"]').click();
+    await page.locator('#panel-mixer .accordion-button', { hasText: 'Channels' }).click();
+    await expect(page.locator('#panel-mixer .collapsing')).toHaveCount(0);
+    const lastSolo = page.getByRole('button', { name: 'Solo Ambience' });
+    await lastSolo.scrollIntoViewIfNeeded();
+    await expect(lastSolo).toBeInViewport({ ratio: 1 });
+    const clipped = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.channel-name')]
+        .filter((e) => e.scrollWidth > e.clientWidth)
+        .map((e) => e.textContent),
+    );
+    expect(clipped).toEqual([]);
+    await page.screenshot({ path: 'test-results/phone-mixer.png' });
+  });
 });
 
 test('the mixer applies settings and survives a track change', async ({ page }) => {

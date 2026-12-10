@@ -5,10 +5,13 @@ import {
   isGroundSuitable,
   makeHeightFn,
   mulberry32,
+  PARAM_SPECS,
+  passesGate,
   sampleHeight,
   sampleNormal,
   Simplex2,
   SITES,
+  slopePitch,
   WORLD,
 } from '../src/index.ts';
 
@@ -28,15 +31,15 @@ describe('simplex noise', () => {
 
 describe('terrain', () => {
   const water = 6;
-  const hf = buildHeightfield(7, water, 161);
+  const hf = buildHeightfield(7, 161);
 
   it('is deterministic per seed and differs between seeds', () => {
-    expect(makeHeightFn(7, water)(10, 20)).toBe(makeHeightFn(7, water)(10, 20));
-    expect(makeHeightFn(8, water)(10, 20)).not.toBe(makeHeightFn(7, water)(10, 20));
+    expect(makeHeightFn(7)(10, 20)).toBe(makeHeightFn(7)(10, 20));
+    expect(makeHeightFn(8)(10, 20)).not.toBe(makeHeightFn(7)(10, 20));
   });
 
-  it('carves the lake below the water level', () => {
-    expect(sampleHeight(hf, SITES.lake.x, SITES.lake.z)).toBeLessThan(water - 4);
+  it('carves a lake that holds water even at the lowest setting', () => {
+    expect(sampleHeight(hf, SITES.lake.x, SITES.lake.z)).toBeLessThan(PARAM_SPECS.water.min - 3);
   });
 
   it('raises the massif well above its surroundings', () => {
@@ -45,7 +48,7 @@ describe('terrain', () => {
   });
 
   it('samples grid points exactly and clamps outside the world', () => {
-    const fn = makeHeightFn(7, water);
+    const fn = makeHeightFn(7);
     const x = -WORLD.half + 40 * hf.step;
     const z = -WORLD.half + 70 * hf.step;
     expect(sampleHeight(hf, x, z)).toBeCloseTo(fn(x, z), 4);
@@ -79,5 +82,28 @@ describe('colliders', () => {
     const grid = new ColliderGrid(4);
     grid.add({ x: 3.9, z: 3.9, r: 1, top: 5 });
     expect(grid.near(4.5, 4.5, 0.5)).toHaveLength(1);
+  });
+});
+
+describe('slopes and the gate', () => {
+  it('pitches a creature nose-up when it faces uphill', () => {
+    // Ground rising toward +z leans its normal toward -z.
+    const normal = { x: 0, y: Math.SQRT1_2, z: -Math.SQRT1_2 };
+    // Rotating +Z about X by an angle moves it to y = -sin(angle).
+    expect(-Math.sin(slopePitch(normal, 0))).toBeGreaterThan(0.5);
+    expect(-Math.sin(slopePitch(normal, Math.PI))).toBeLessThan(-0.5);
+  });
+
+  it('lets the gate be crossed in flight and on foot, but not walked past', () => {
+    const center = { x: 0, y: 8.5, z: 0 };
+    const at = (x: number, y: number, z: number, yaw = 0) => passesGate({ x, y, z }, center, yaw);
+    expect(at(0, 8.5, 0)).toBe(true);
+    expect(at(0, 1.7, 0)).toBe(true);
+    expect(at(3, 1.7, 1)).toBe(true);
+    expect(at(6, 1.7, 0)).toBe(false);
+    expect(at(0, 8.5, 3)).toBe(false);
+    expect(at(0, 18, 0)).toBe(false);
+    expect(at(0, 8.5, 5, Math.PI / 2)).toBe(true);
+    expect(at(5, 8.5, 0, Math.PI / 2)).toBe(false);
   });
 });

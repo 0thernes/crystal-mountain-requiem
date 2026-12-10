@@ -29,12 +29,16 @@ export interface SpriteField {
   fogTint?: boolean;
   pulse?: number;
   order?: number;
+  /** Treat the placed y as a height above the ground, or above ground and water, wherever it drifts. */
+  follow?: 'ground' | 'surface';
   place: (index: number, rnd: Random) => [number, number, number];
 }
 
 const vertexShader = /* glsl */ `
   attribute vec3 aPos; attribute float aSize; attribute vec4 aSeed;
-  uniform float uTime; uniform float uWind; uniform vec3 uDrift; uniform float uWindAmt; uniform float uBox;
+  uniform float uTime; uniform float uWindTravel; uniform vec3 uDrift; uniform float uWindAmt; uniform float uBox;
+  uniform sampler2D uHeightMap; uniform float uHMin; uniform float uHMax; uniform float uWater; uniform float uWorldSize;
+  uniform float uFollow;
   uniform float uTwinkle; uniform float uPulse; uniform vec3 uPlayer;
   varying vec2 vUv; varying vec4 vSeed; varying float vDist; varying float vTw; varying float vNear;
   void main() {
@@ -42,9 +46,14 @@ const vertexShader = /* glsl */ `
     vec3 p = aPos;
     p += uDrift * vec3(sin(t*(0.25+aSeed.y*0.5) + aSeed.x*6.283), sin(t*(0.18+aSeed.z*0.35) + aSeed.y*6.283), cos(t*(0.22+aSeed.w*0.45) + aSeed.z*6.283));
     if (uWindAmt > 0.0) {
-      float dx = uWind * t * uWindAmt * (0.4 + aSeed.w);
+      float dx = uWindTravel * uWindAmt * (0.4 + aSeed.w);
       p.x = mod(p.x + dx + uBox*0.5, uBox) - uBox*0.5;
       p.z += sin(t*0.1 + aSeed.x*6.283) * uWindAmt * 4.0;
+    }
+    if (uFollow > 0.0) {
+      vec4 h = texture2D(uHeightMap, clamp(p.xz / uWorldSize + 0.5, 0.0, 1.0));
+      float ground = uHMin + (h.r + h.g / 255.0) * (uHMax - uHMin);
+      p.y += uFollow > 1.5 ? max(ground, uWater) : ground;
     }
     vTw = mix(1.0, 0.55 + 0.45*sin(t*(1.0 + 3.0*aSeed.x) + aSeed.y*6.283), uTwinkle);
     float pulse = 1.0 + uPulse * sin(t*2.0 + aSeed.z*6.283);
@@ -105,6 +114,7 @@ export function createSprites(o: SpriteField): Mesh {
       uOpacity: { value: o.opacity ?? 1 },
       uDrift: { value: new Vector3(...(o.drift ?? [0.4, 0.3, 0.4])) },
       uWindAmt: { value: o.windAmount ?? 0 },
+      uFollow: { value: o.follow === 'surface' ? 2 : o.follow === 'ground' ? 1 : 0 },
       uBox: { value: WORLD.size },
       uSoft: { value: o.soft ?? 1 },
       uTwinkle: { value: o.twinkle ?? 0.5 },

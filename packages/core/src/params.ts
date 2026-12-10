@@ -28,8 +28,8 @@ export type WorldParams = Record<ParamKey, number>;
 
 export const PARAM_KEYS = Object.keys(PARAM_SPECS) as ParamKey[];
 
-/** Parameters that only take effect when the world is rebuilt. */
-export const REBUILD_KEYS: ReadonlySet<ParamKey> = new Set(['seed', 'flora', 'fauna']);
+/** Parameters that take full effect on a rebuild. Water moves at once; what grows on the shore does not. */
+export const REBUILD_KEYS: ReadonlySet<ParamKey> = new Set(['seed', 'water', 'flora', 'fauna']);
 
 export const DEFAULT_PARAMS: WorldParams = {
   seed: 7,

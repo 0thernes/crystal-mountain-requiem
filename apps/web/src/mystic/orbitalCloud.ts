@@ -12,7 +12,7 @@ import { shareUniforms } from '../world/uniforms.ts';
 
 const vertexShader = /* glsl */ `
   attribute float aSeed; uniform float uTime; uniform vec3 uCenter; uniform float uScale; uniform float uSpin;
-  uniform float uCollapse; uniform vec3 uMeasured;
+  uniform float uCollapse; uniform vec3 uMeasured; uniform float uPointScale;
   varying float vA; varying float vPh;
   void main() {
     float a = uTime*uSpin; float c = cos(a), s = sin(a);
@@ -28,7 +28,7 @@ const vertexShader = /* glsl */ `
     // Thousands of additive points land in one place, so each must fade to keep a spark, not a glare.
     vA = (0.35 + 0.65*(0.5+0.5*sin(uTime*(1.0+aSeed*2.0) + aSeed*40.0))) * mix(1.0, 0.06, k);
     vec4 mv = viewMatrix * vec4(wp, 1.0);
-    gl_PointSize = (1.2 + aSeed*1.8) * (260.0 / -mv.z);
+    gl_PointSize = (1.2 + aSeed*1.8) * (260.0 / -mv.z) * uPointScale;
     gl_Position = projectionMatrix * mv;
   }`;
 

@@ -246,7 +246,7 @@ export function createRuins(ctx: BuildContext): { group: Group; ruins: Ruin[] } 
 }
 
 /** The ring portal. Passing through it moves you to the next build. */
-export function createGate(ctx: BuildContext): { group: Group; center: Vector3 } {
+export function createGate(ctx: BuildContext): { group: Group; center: Vector3; yaw: number } {
   const { x, z } = SITES.gate;
   const ground = sampleHeight(ctx.hf, x, z);
   const group = new Group();
@@ -294,7 +294,7 @@ export function createGate(ctx: BuildContext): { group: Group; center: Vector3 }
     step.position.set(0, -8.3 + i * 0.5, 4 + i * 1.6);
     group.add(step);
   }
-  return { group, center: group.position.clone() };
+  return { group, center: group.position.clone(), yaw: group.rotation.y };
 }
 
 /** Six pillars of light around the massif. */
