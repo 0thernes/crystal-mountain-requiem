@@ -2,7 +2,9 @@
 
 ## Reporting
 
-This is a private repository: report problems to the owner (@0thernes) rather than in a public place.
+Please keep the details of a security problem out of public issues. Use **Report a vulnerability** on the
+repository's Security tab if it is shown. If it is not, open an issue that says only that you have a security report,
+and the owner (@0thernes) will arrange a private way to receive it.
 
 ## Model
 
